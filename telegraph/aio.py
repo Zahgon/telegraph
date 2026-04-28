@@ -24,25 +24,7 @@ class TelegraphApi:
         self.session = httpx.AsyncClient()
 
     async def method(self, method, values=None, path=''):
-        values = values.copy() if values is not None else {}
-
-        if 'access_token' not in values and self.access_token:
-            values['access_token'] = self.access_token
-
-        response = (await self.session.post(
-            'https://api.{}/{}/{}'.format(self.domain, method, path),
-            data=values
-        )).json()
-
-        if response.get('ok'):
-            return response['result']
-
-        error = response.get('error')
-        if isinstance(error, str) and error.startswith('FLOOD_WAIT_'):
-            retry_after = int(error.rsplit('_', 1)[-1])
-            raise RetryAfterError(retry_after)
-        else:
-            raise TelegraphException(error)
+        pass
 
     async def upload_file(self, f):
         """ Upload file. NOT PART OF OFFICIAL API, USE AT YOUR OWN RISK
@@ -52,25 +34,7 @@ class TelegraphApi:
         :param f: filename or file-like object.
         :type f: file, str or list
         """
-        with FilesOpener(f) as files:
-            response = (await self.session.post(
-                'https://{}/upload'.format(self.domain),
-                files=files
-            )).json()
-
-        if isinstance(response, list):
-            error = response[0].get('error')
-        else:
-            error = response.get('error')
-
-        if error:
-            if isinstance(error, str) and error.startswith('FLOOD_WAIT_'):
-                retry_after = int(error.rsplit('_',1)[-1])
-                raise RetryAfterError(retry_after)
-            else:
-                raise TelegraphException(error)
-
-        return response
+        pass
 
 
 class Telegraph:
@@ -87,7 +51,7 @@ class Telegraph:
 
     def get_access_token(self):
         """Get current access_token"""
-        return self._telegraph.access_token
+        pass
 
     async def create_account(self, short_name, author_name=None, author_url=None,
                        replace_token=True):
@@ -103,16 +67,7 @@ class Telegraph:
                            not necessarily to a Telegram profile or channels
         :param replace_token: Replaces current token to a new user's token
         """
-        response = (await self._telegraph.method('createAccount', values={
-            'short_name': short_name,
-            'author_name': author_name,
-            'author_url': author_url
-        }))
-
-        if replace_token:
-            self._telegraph.access_token = response.get('access_token')
-
-        return response
+        pass
 
     async def edit_account_info(self, short_name=None, author_name=None,
                           author_url=None):
@@ -128,11 +83,7 @@ class Telegraph:
                            author's name below the title. Can be any link,
                            not necessarily to a Telegram profile or channels
         """
-        return (await self._telegraph.method('editAccountInfo', values={
-            'short_name': short_name,
-            'author_name': author_name,
-            'author_url': author_url
-        }))
+        pass
 
     async def revoke_access_token(self):
         """ Revoke access_token and generate a new one, for example,
@@ -140,11 +91,7 @@ class Telegraph:
             you have reasons to believe the token was compromised.
             On success, returns dict with new access_token and auth_url fields
         """
-        response = (await self._telegraph.method('revokeAccessToken'))
-
-        self._telegraph.access_token = response.get('access_token')
-
-        return response
+        pass
 
     async def get_page(self, path, return_content=True, return_html=True):
         """ Get a Telegraph page
@@ -154,14 +101,7 @@ class Telegraph:
         :param return_content: If true, content field will be returned
         :param return_html: If true, returns HTML instead of Nodes list
         """
-        response = (await self._telegraph.method('getPage', path=path, values={
-            'return_content': return_content
-        }))
-
-        if return_content and return_html:
-            response['content'] = nodes_to_html(response['content'])
-
-        return response
+        pass
 
     async def create_page(self, title, content=None, html_content=None,
                     author_name=None, author_url=None, return_content=False):
@@ -175,18 +115,7 @@ class Telegraph:
                            the author's name below the title
         :param return_content: If true, a content field will be returned
         """
-        if content is None:
-            content = html_to_nodes(html_content)
-
-        content_json = json_dumps(content)
-
-        return (await self._telegraph.method('createPage', values={
-            'title': title,
-            'author_name': author_name,
-            'author_url': author_url,
-            'content': content_json,
-            'return_content': return_content
-        }))
+        pass
 
     async def edit_page(self, path, title, content=None, html_content=None,
                   author_name=None, author_url=None, return_content=False):
@@ -201,18 +130,7 @@ class Telegraph:
                            the author's name below the title
         :param return_content: If true, a content field will be returned
         """
-        if content is None:
-            content = html_to_nodes(html_content)
-
-        content_json = json_dumps(content)
-
-        return (await self._telegraph.method('editPage', path=path, values={
-            'title': title,
-            'author_name': author_name,
-            'author_url': author_url,
-            'content': content_json,
-            'return_content': return_content
-        }))
+        pass
 
     async def get_account_info(self, fields=None):
         """ Get information about a Telegraph account
@@ -222,9 +140,7 @@ class Telegraph:
 
                        Default: [“short_name”,“author_name”,“author_url”]
         """
-        return (await self._telegraph.method('getAccountInfo', {
-            'fields': json_dumps(fields) if fields else None
-        }))
+        pass
 
     async def get_page_list(self, offset=0, limit=50):
         """ Get a list of pages belonging to a Telegraph account
@@ -235,10 +151,7 @@ class Telegraph:
         :param limit: Limits the number of pages to be retrieved
                       (0-200, default = 50)
         """
-        return (await self._telegraph.method('getPageList', {
-            'offset': offset,
-            'limit': limit
-        }))
+        pass
 
     async def get_views(self, path, year=None, month=None, day=None, hour=None):
         """ Get the number of views for a Telegraph article
@@ -253,12 +166,7 @@ class Telegraph:
         :param hour: If passed, the number of page views for
                      the requested hour will be returned
         """
-        return (await self._telegraph.method('getViews', path=path, values={
-            'year': year,
-            'month': month,
-            'day': day,
-            'hour': hour
-        }))
+        pass
 
     async def upload_file(self, f):
         """ Upload file. NOT PART OF OFFICIAL API, USE AT YOUR OWN RISK
@@ -268,4 +176,4 @@ class Telegraph:
         :param f: filename or file-like object.
         :type f: file, str or list
         """
-        return (await self._telegraph.upload_file(f))
+        pass
